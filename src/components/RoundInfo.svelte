@@ -30,6 +30,11 @@
         align-items: start;
     }
 
+    .formats button[aria-pressed="true"] {
+        background: var(--fg);
+        color: var(--bg);
+    }
+
     .below {
         grid-column: 1 / -1; /* a row of its own, under both halves */
     }

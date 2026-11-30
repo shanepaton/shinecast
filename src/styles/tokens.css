@@ -1,23 +1,27 @@
 /* The colours, sizes and timings the rest of the styles are built from. */
 
 :root {
+    /* Colours */
     --bg: #131720;
-    --fg: #668dff;
     --panel: #1b202a;
     --input: #252b36;
-    --text: #e5e7ec;
     --border: #394150;
+    --fg: #668dff; /* the accent */
+    --text: #e5e7ec;
+    --muted: color-mix(in srgb, var(--text) 60%, transparent);
     --error: #e5484d;
+
+    /* Space and shape */
     --spacing: 0.5rem;
     --radius: 0.25rem;
-    --press-depth: 3px;
+    --radius-outer: calc(var(--radius) + var(--spacing)); /* a box that pads its children: inner radius + padding keeps the corner gap even */
     --cell: 3rem; /* one skin slot or port button */
     --stock-icon: 36px; /* 1.5x the 24px stock icon */
-    --shadow: 0 var(--press-depth) 0 #151a23;
-    --press-time: 80ms ease-out;
 
-    font: 1rem/1.5 "Ioskeley Mono", monospace;
-    color: var(--text);
-    background: var(--bg);
-    -webkit-font-smoothing: antialiased;
+    /* Raised controls */
+    --press-depth: 3px;
+    --press-time: 80ms ease-out;
+    --enter-time: 160ms ease-out; /* something appearing */
+    --shadow: 0 var(--press-depth) 0 #151a23;
+    --dim: 0.4; /* opacity of anything switched off */
 }

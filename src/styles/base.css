@@ -1,5 +1,12 @@
 /* How plain elements look, and the motion setting that applies to everything. */
 
+:root {
+    font: 1rem/1.5 "Ioskeley Mono", monospace;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
+
 /* The interface isn't text to highlight or pictures to drag around. Only what you type in, and error messages (which
    are worth copying), can be selected. */
 body {
@@ -11,10 +18,6 @@ body {
 input, [role="alert"] {
     -webkit-user-select: text;
     user-select: text;
-}
-
-[role="alert"] {
-    color: var(--error);
 }
 
 img {

@@ -1,11 +1,17 @@
 <script lang="ts">
     import { open } from "@tauri-apps/plugin-dialog";
+    import IconFolder from "@tabler/icons-svelte/icons/folder";
+    import IconHome from "@tabler/icons-svelte/icons/home";
+    import IconInfoCircle from "@tabler/icons-svelte/icons/info-circle";
+    import IconPlug from "@tabler/icons-svelte/icons/plug";
+    import IconPlugX from "@tabler/icons-svelte/icons/plug-x";
     import Dropdown from "./Dropdown.svelte";
+    import ErrorMessage from "./ErrorMessage.svelte";
     import IconButton from "./IconButton.svelte";
     import NumberInput from "./NumberInput.svelte";
     import StatusLogo from "./StatusLogo.svelte";
     import Toggle from "./Toggle.svelte";
-    import { errorMessage } from "../lib/errors";
+    import { clearError, showError } from "../lib/notice.svelte";
     import { openOverlayFolder } from "../lib/overlay";
     import { isSignedIn, signIn, signOut } from "../lib/startgg/auth";
     import { fetchTournaments, type StartggTournament } from "../lib/startgg/tournaments";
@@ -22,7 +28,6 @@
         obs: ObsData;
         sceneSwitching: SceneSwitching;
         obsScenes: string[];
-        obsError: string;
         connections: ConnectionData; // Slippi's and OBS's logos. start.gg's is `status`
         status: ConnectionState;
         signedIn: boolean;
@@ -33,7 +38,7 @@
     };
     let {
         tournament = $bindable(), selection = $bindable(), slippi = $bindable(), obs = $bindable(), sceneSwitching = $bindable(),
-        obsScenes, obsError, connections, status = $bindable(), signedIn = $bindable(),
+        obsScenes, connections, status = $bindable(), signedIn = $bindable(),
         onscenes, onobsconnect, onobsdisconnect, onclose,
     }: Props = $props();
 
@@ -46,9 +51,6 @@
 
     let tournaments = $state<StartggTournament[]>([]);
     let loading = $state(false);
-    let startggError = $state("");
-    let folderError = $state("");
-    let overlayError = $state("");
 
     const obsOnline = $derived(connections.obs === "connected");
     const brackets = $derived(tournaments.find((candidate) => candidate.name === selection.tournament)?.events ?? []);
@@ -65,11 +67,11 @@
 
     async function loadTournaments() {
         loading = true;
-        startggError = "";
+        clearError();
         try {
             tournaments = await fetchTournaments();
         } catch (e) {
-            startggError = errorMessage(e);
+            showError(e);
         }
         loading = false;
         signedIn = isSignedIn(); // a refused login is cleared, which means signed out
@@ -81,13 +83,13 @@
 
     async function connect() {
         status = "connecting";
-        startggError = "";
+        clearError();
         try {
             await signIn();
             status = "connected";
         } catch (e) {
             status = "error";
-            startggError = errorMessage(e);
+            showError(e);
         }
         signedIn = isSignedIn();
     }
@@ -96,7 +98,7 @@
         signOut();
         signedIn = false;
         status = "disconnected";
-        startggError = "";
+        clearError();
         tournaments = [];
     }
 
@@ -117,12 +119,12 @@
     }
 
     async function chooseFolder() {
-        folderError = "";
+        clearError();
         try {
             const folder = await open({ directory: true, defaultPath: slippi.folder || undefined, title: "Slippi replay folder" });
             if (folder) slippi.folder = folder;
         } catch (e) {
-            folderError = errorMessage(e);
+            showError(e);
         }
     }
 </script>
@@ -133,18 +135,16 @@
 <div class="settings" role="dialog" aria-modal="true" aria-label="Settings">
     <div class="container">
         <header class="panel service">
-            <span
-                class="masked-icon" role="img" aria-label="Tournament info" title="The tournament name shows in the window title"
-                style:--icon="url(/images/ui/icons/info.svg)"
-            ></span>
+            <span class="center" role="img" aria-label="Tournament info" title="The tournament name shows in the window title">
+                <IconInfoCircle size={24} />
+            </span>
             <input type="text" placeholder="Tournament name" aria-label="Tournament name" bind:value={tournament.name} />
         </header>
 
         <section class="panel service">
             <StatusLogo name="Slippi" logo="/images/ui/logos/slippi.svg" state={connections.slippi} />
             <input type="text" placeholder="Slippi replay folder" aria-label="Slippi replay folder" bind:value={slippi.folder} />
-            <IconButton icon="folder" label="Choose folder" onclick={chooseFolder} />
-            {#if folderError}<p role="alert">{folderError}</p>{/if}
+            <IconButton icon={IconFolder} label="Choose folder" onclick={chooseFolder} />
         </section>
 
         <section class="panel service obs">
@@ -154,18 +154,17 @@
             <NumberInput bind:value={obs.port} label="OBS port" placeholder="Port" max={5} />
             <input type="password" placeholder="Password" aria-label="OBS password" autocomplete="off" bind:value={obs.password} />
             {#if obsOnline}
-                <IconButton icon="unplug" label="Disconnect OBS" onclick={onobsdisconnect} />
+                <IconButton icon={IconPlugX} label="Disconnect OBS" onclick={onobsdisconnect} />
             {:else}
-                <IconButton icon="plug" label="Connect OBS" onclick={onobsconnect} disabled={connections.obs === "connecting"} />
+                <IconButton icon={IconPlug} label="Connect OBS" onclick={onobsconnect} disabled={connections.obs === "connecting"} />
             {/if}
-            {#if obsError}<p role="alert">{obsError}</p>{/if}
 
-            <div class="switching">
+            <div class="switching line">
                 <span>Automatically switch scenes</span>
                 <Toggle label="Automatically switch scenes" bind:checked={sceneSwitching.enabled} disabled={!obsOnline} />
             </div>
             <!-- Three columns of two: the scene to go to, and how long to wait before going. -->
-            <div class="scene-grid">
+            <div class="scene-grid grid">
                 {#each triggers as { key, label }}
                     <Dropdown
                         {label} placeholder={label} options={obsScenes} bind:value={sceneSwitching[key].scene}
@@ -184,12 +183,11 @@
                 <StatusLogo name="start.gg" logo="/images/ui/logos/startdotgg.svg" state={status} />
                 <span>{status === "connecting" ? "Waiting for start.gg…" : signedIn ? "Start.gg connected" : "Not connected"}</span>
                 {#if signedIn}
-                    <IconButton icon="unplug" label="Disconnect start.gg" onclick={disconnect} disabled={status === "connecting"} />
+                    <IconButton icon={IconPlugX} label="Disconnect start.gg" onclick={disconnect} disabled={status === "connecting"} />
                 {:else}
-                    <IconButton icon="plug" label="Connect start.gg" onclick={connect} disabled={status === "connecting"} />
+                    <IconButton icon={IconPlug} label="Connect start.gg" onclick={connect} disabled={status === "connecting"} />
                 {/if}
             </div>
-            {#if startggError}<p role="alert">{startggError}</p>{/if}
 
             <div class="row">
                 <Dropdown
@@ -204,9 +202,9 @@
         </section>
 
         <footer class="panel footer">
-            <button type="button" onclick={() => openOverlayFolder().catch((e) => (overlayError = errorMessage(e)))}>Open overlays folder</button>
-            <IconButton icon="home" label="Home" onclick={onclose} />
-            {#if overlayError}<p role="alert">{overlayError}</p>{/if}
+            <button type="button" onclick={() => openOverlayFolder().catch(showError)}>Open overlays folder</button>
+            <IconButton icon={IconHome} label="Home" onclick={onclose} />
+            <ErrorMessage />
         </footer>
     </div>
 </div>
@@ -220,10 +218,7 @@
         background: var(--bg);
     }
 
-    /* Fills the window so the footer sits at the bottom, like the main page's. */
     .container {
-        box-sizing: border-box;
-        min-height: 100vh;
         grid-template-rows: auto auto auto auto 1fr;
     }
 
@@ -237,23 +232,13 @@
     }
 
     .switching {
-        display: flex;
-        align-items: center;
         justify-content: space-between; /* the label on the left, the switch at the right end */
-        gap: var(--spacing);
     }
 
     /* Filling by column puts each scene dropdown above its delay. */
     .scene-grid {
-        display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         grid-template-rows: auto auto;
         grid-auto-flow: column;
-        gap: var(--spacing);
-    }
-
-    p {
-        grid-column: 1 / -1; /* an error runs the full width under its row */
-        margin: 0;
     }
 </style>

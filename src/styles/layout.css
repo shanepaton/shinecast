@@ -1,8 +1,22 @@
-/* The grids everything is laid out on. */
+/* The building blocks everything is laid out with: grids, lines and centring. A component adds its own columns,
+   rows and alignment on top. */
 
-.container, .panel, .row {
+.grid, .container, .panel, .row, .service {
     display: grid;
     gap: var(--spacing);
+}
+
+/* Things side by side in a line, centred vertically. */
+.line {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing);
+}
+
+/* One thing in the middle of its box. */
+.center {
+    display: grid;
+    place-items: center;
 }
 
 .row {
@@ -10,14 +24,17 @@
     grid-auto-columns: minmax(0, 1fr);
 }
 
+/* A whole page. It fills the window, so a footer in the last row sits at the bottom however short the page is. */
 .container {
+    box-sizing: border-box;
+    min-height: 100vh;
     padding: var(--spacing);
 }
 
 .panel, .dropdown-menu {
     padding: var(--spacing);
     background: var(--panel);
-    border-radius: var(--radius);
+    border-radius: var(--radius-outer);
 }
 
 .panel {
@@ -27,22 +44,18 @@
 /* A row for one service in settings: its icon, then a box (or several), then a button. The icon column is a fixed
    width so the boxes line up from one row to the next. */
 .service {
-    display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--spacing);
 }
 
-.service > [role="img"] {
+.service > :first-child {
     width: 2rem;
 }
 
-/* The bar along the bottom of a page: the main thing on the left, a small button on the right, and an error under both. */
+/* The bar along the bottom of a page: the main thing on the left, and a small button on the right. An error covers
+   the whole bar. */
 .footer {
+    position: relative; /* an error covers it while there is one */
     grid-template-columns: minmax(0, 1fr) auto;
     align-self: end;
-}
-
-.footer p {
-    grid-column: 1 / -1;
 }

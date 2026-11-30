@@ -1,14 +1,17 @@
 <script lang="ts">
     import { untrack } from "svelte";
     import { getCurrentWindow } from "@tauri-apps/api/window";
+    import IconArrowsLeftRight from "@tabler/icons-svelte/icons/arrows-left-right";
+    import IconSettings from "@tabler/icons-svelte/icons/settings";
     import CasterInfo from "../components/CasterInfo.svelte";
+    import ErrorMessage from "../components/ErrorMessage.svelte";
     import IconButton from "../components/IconButton.svelte";
     import PlayerInfo from "../components/PlayerInfo.svelte";
     import RoundInfo from "../components/RoundInfo.svelte";
     import Settings from "../components/Settings.svelte";
     import StartggSets from "../components/StartggSets.svelte";
     import { cooldown } from "../lib/cooldown";
-    import { errorMessage } from "../lib/errors";
+    import { clearError, showError } from "../lib/notice.svelte";
     import { connectObs, disconnectObs } from "../lib/obs/client";
     import { fetchScenes, switchAfter } from "../lib/obs/scenes";
     import { exportOverlay } from "../lib/overlay";
@@ -104,7 +107,6 @@
     let settingsOpen = $state(false);
 
     // The OBS connection outlives the settings page, so the page keeps its state and passes the buttons down.
-    let obsError = $state("");
     let obsScenes = $state<string[]>([]); // the scenes OBS has, for the dropdowns
     const sceneWait = cooldown(2000); // opening the three scene dropdowns in a row asks OBS once
 
@@ -118,9 +120,10 @@
     }
 
     function connectToObs() {
-        connectObs(obs, (state, error = "") => {
+        connectObs(obs, (state, error) => {
             connections.obs = state;
-            obsError = error;
+            if (error) showError(error);
+            else clearError();
             if (state === "connected") {
                 sceneWait.reset();
                 refreshScenes();
@@ -133,7 +136,7 @@
     function disconnectFromObs() {
         disconnectObs();
         connections.obs = "disconnected";
-        obsError = "";
+        clearError();
         obsScenes = [];
     }
 
@@ -176,13 +179,12 @@
     $effect(() => watchSlippi(slippi.folder.trim(), onSlippi, (state) => (connections.slippi = state)));
 
     // Writes what's on screen to the overlay folder: a JSON file, a text file for each value, and the images.
-    let overlayError = $state("");
     async function updateOverlay() {
         try {
             await exportOverlay({ players: [player1, player2], casters: [caster1, caster2], tournament });
-            overlayError = "";
+            clearError();
         } catch (e) {
-            overlayError = errorMessage(e);
+            showError(e);
         }
     }
 
@@ -218,7 +220,7 @@
         <!-- Sits on the seam beside the names, which keep clear of it. -->
         <div class="cutout">
             <button type="button" class="swap" aria-label="Swap players" title={"Swap players\nShift: names only\nAlt: characters, ports and scores only"} onclick={swap}>
-                <span class="masked-icon" style:--icon="url(/images/ui/icons/swap.svg)"></span>
+                <IconArrowsLeftRight size={24} />
             </button>
         </div>
     </div>
@@ -231,24 +233,21 @@
     </div>
     <footer class="panel footer">
         <button type="button" onclick={updateOverlay}>Update overlay</button>
-        <IconButton icon="cog" label="Settings" onclick={() => (settingsOpen = true)} />
-        {#if overlayError}<p role="alert">{overlayError}</p>{/if}
+        <IconButton icon={IconSettings} label="Settings" onclick={() => (settingsOpen = true)} />
+        <ErrorMessage />
     </footer>
 </main>
 
 {#if settingsOpen}
     <Settings
         bind:tournament bind:selection bind:slippi bind:obs bind:sceneSwitching
-        {obsScenes} {obsError} {connections} bind:status={connections.startgg} bind:signedIn
+        {obsScenes} {connections} bind:status={connections.startgg} bind:signedIn
         onscenes={refreshScenes} onobsconnect={connectToObs} onobsdisconnect={disconnectFromObs} onclose={() => (settingsOpen = false)}
     />
 {/if}
 
 <style>
-    /* The footer sits at the bottom of the window, however short the page above it is. */
     main {
-        box-sizing: border-box;
-        min-height: 100vh;
         grid-template-rows: auto auto auto 1fr;
     }
 
@@ -279,8 +278,12 @@
     .swap {
         display: block;
         height: 2.5rem; /* the height of the name line, so the two line up */
-        padding: 0.5rem;
+        padding: var(--spacing);
         border-radius: 50%;
         aspect-ratio: 1;
+    }
+
+    .swap :global(svg) {
+        display: block;
     }
 </style>

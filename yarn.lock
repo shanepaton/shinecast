@@ -212,6 +212,18 @@
     obug "^2.1.0"
     vitefu "^1.1.2"
 
+"@tabler/icons-svelte@^3.54.0":
+  version "3.54.0"
+  resolved "https://registry.yarnpkg.com/@tabler/icons-svelte/-/icons-svelte-3.54.0.tgz#ca7a5101bcb6df814a2fe2d37d91be276dca8230"
+  integrity sha512-2ul7XwDug2n4eyVIRC+Rni/lpGRhcw7uBtIBaulXo5hq8JHQCUPeDqKXnGlG32QR1wOf7SKcCL6ulyZMxMy5Fw==
+  dependencies:
+    "@tabler/icons" "3.54.0"
+
+"@tabler/icons@3.54.0":
+  version "3.54.0"
+  resolved "https://registry.yarnpkg.com/@tabler/icons/-/icons-3.54.0.tgz#d7f2d310f368ef225b0639ab1acb7bfea3df01e2"
+  integrity sha512-Qak+rt5Q89k2fa5yQOE8IulUDoUJneuzEHMJ3NOQf5mvSnmlCY5xARiCi60ba4Doxqv+KbYOhzWtCauehEitBA==
+
 "@tauri-apps/api@^2", "@tauri-apps/api@^2.12.0":
   version "2.12.4"
   resolved "https://registry.yarnpkg.com/@tauri-apps/api/-/api-2.12.4.tgz#2bab72b87696ae8dcfb4f4db2119e46a87aeabe0"

@@ -11,36 +11,7 @@
     }
 </script>
 
-<label>
-    <input type="text" inputmode="numeric" aria-label={label} {placeholder} {value} {disabled} oninput={onInput} class:with-unit={unit} />
-    {#if unit}<span>{unit}</span>{/if}
+<label class="field" style:--pad-end={unit ? "2.5rem" : undefined}>
+    <input type="text" inputmode="numeric" aria-label={label} {placeholder} {value} {disabled} oninput={onInput} />
+    {#if unit}<span class="adornment end">{unit}</span>{/if}
 </label>
-
-<style>
-    label {
-        position: relative;
-        display: block;
-    }
-
-    input {
-        box-sizing: border-box;
-        width: 100%;
-    }
-
-    input.with-unit {
-        padding-right: 3rem; /* room for the unit */
-    }
-
-    span {
-        position: absolute;
-        top: 50%;
-        right: var(--spacing);
-        translate: 0 -50%;
-        pointer-events: none;
-        color: color-mix(in srgb, var(--text) 60%, transparent);
-    }
-
-    input:disabled + span {
-        opacity: 0.4;
-    }
-</style>

@@ -123,7 +123,7 @@
 
 <svelte:window onblur={close} onresize={close} onpointerdown={onOutsidePointer} onkeydowncapture={onEscape} />
 
-<div class="dropdown" class:open={isOpen} bind:this={root}>
+<div class="dropdown field" style:--pad-end="1.5rem" class:open={isOpen} bind:this={root}>
     {#if trigger}
         <button bind:this={control} type="button" class="trigger" {disabled} {...comboboxProps} onclick={toggle}>
             {@render trigger()}
@@ -133,7 +133,7 @@
             bind:this={control} value={text ?? value} {placeholder} {disabled} autocomplete="off" aria-autocomplete="list"
             {...comboboxProps} onclick={toggle} oninput={onInput}
         />
-        <svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+        <svg class="chevron adornment end" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
             <path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" />
         </svg>
     {/if}

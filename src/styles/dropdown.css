@@ -1,16 +1,5 @@
 /* A text box or icon that opens a list of options. */
 
-.dropdown {
-    position: relative;
-    min-width: 0;
-}
-
-.dropdown input {
-    box-sizing: border-box;
-    width: 100%;
-    padding-right: 2rem;
-}
-
 /* An icon as the trigger, such as the character portrait. It gets a drop shadow in place of a box. */
 .dropdown .trigger {
     display: block;
@@ -24,22 +13,6 @@
 .dropdown .trigger:active, .dropdown.open .trigger {
     transform: translateY(var(--press-depth));
     filter: none;
-}
-
-.chevron {
-    position: absolute;
-    top: 50%;
-    right: var(--spacing);
-    translate: 0 -50%;
-    pointer-events: none;
-}
-
-.dropdown:focus-within .chevron {
-    translate: 0 calc(-50% + var(--press-depth));
-}
-
-.dropdown input:disabled + .chevron {
-    opacity: 0.4;
 }
 
 .dropdown.open .chevron {

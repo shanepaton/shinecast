@@ -48,14 +48,14 @@
     <img src={imageUrl(`CSS/${character?.name ?? "Random"}`)} alt="" />
 {/snippet}
 
-<div class="select">
+<div class="select line">
     <Dropdown label="Character" options={characterOptions} bind:value={() => character?.name ?? "", chooseCharacter} trigger={icon} />
-    <div class="skins" role="group" aria-label="Skin and controller port">
+    <div class="skins line" role="group" aria-label="Skin and controller port">
         {#each { length: maxSkins }, index}
             {@const skin = character?.skins[index]}
             <span class="slot" class:empty={!slotHasButton[index]}>
                 {#if skin}
-                    <button type="button" aria-label={skin} title={skin} style:--tint={skinColors[skin]} aria-pressed={player.skin === index}
+                    <button type="button" class="center" aria-label={skin} title={skin} style:--tint={skinColors[skin]} aria-pressed={player.skin === index}
                         {@attach () => void (slotHasButton[index] = true)} onoutroend={() => (slotHasButton[index] = false)}
                         onclick={() => (player.skin = index)} out:pressOut={{ pressed: player.skin === index }}>
                         <img src={imageUrl(`Stock Icons/${character.name}/${skin}`)} alt="" />
@@ -69,17 +69,12 @@
 
 <style>
     .select {
-        display: flex;
-        align-items: center;
-        gap: var(--spacing);
         justify-self: start;
     }
 
     .skins {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center; /* don't stretch the slots to the height of the taller port control */
-        gap: var(--spacing);
+        flex-wrap: wrap; /* the slots stay their own height, not stretched to the taller port control */
+        padding-bottom: var(--press-depth); /* room for the shadow, which a pressed skin button sinks into */
     }
 
     .slot {
@@ -96,10 +91,8 @@
     }
 
     .skins button {
-        display: grid;
-        place-items: center;
         padding: 0;
-        animation: unpress 160ms ease-out; /* plays only when a button first appears, so buttons already up stay put */
+        animation: unpress var(--enter-time); /* plays only when a button first appears, so buttons already up stay put */
     }
 
     /* Start sunk like a pressed button, then pop up to the raised state. */

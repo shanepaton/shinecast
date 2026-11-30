@@ -1,7 +1,7 @@
 <script lang="ts">
     import Dropdown from "./Dropdown.svelte";
     import { cooldown } from "../lib/cooldown";
-    import { errorMessage } from "../lib/errors";
+    import { clearError, showError } from "../lib/notice.svelte";
     import { isSignedIn } from "../lib/startgg/auth";
     import { fetchSets, type StartggSet } from "../lib/startgg/sets";
     import type { ConnectionState } from "../types/ConnectionData";
@@ -13,7 +13,6 @@
     let phase = $state<"idle" | "loading" | "loaded">("idle");
     let sets = $state<StartggSet[]>([]);
     let selected = $state("");
-    let error = $state("");
     const wait = cooldown(5000); // reopening the list sooner than this reuses it, to go easy on start.gg
 
     const labels = $derived(sets.map((set) => set.label));
@@ -33,7 +32,7 @@
 
         phase = "loading";
         status = "connecting";
-        error = "";
+        clearError();
         try {
             sets = await fetchSets(slug);
             phase = "loaded";
@@ -41,7 +40,7 @@
         } catch (e) {
             phase = "idle";
             status = "error";
-            error = errorMessage(e);
+            showError(e);
         }
         signedIn = isSignedIn(); // a refused login is cleared, which means signed out
     }
@@ -65,11 +64,4 @@
         label="Set" {placeholder} options={labels} bind:value={selected} disabled={!signedIn || !slug}
         onselect={pick} onopen={loadSets}
     />
-    {#if error}<p role="alert">{error}</p>{/if}
 </div>
-
-<style>
-    p {
-        margin: 0.5rem 0 0;
-    }
-</style>

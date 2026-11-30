@@ -7,7 +7,7 @@
 
 <section class="panel">
     <!-- The two lengths drive the font size below. An empty field counts as its placeholder so the line starts full size. -->
-    <div class="names" style:--prefix-chars={Math.max(player.prefix.length, 6)} style:--name-chars={Math.max(player.name.length, 4)}>
+    <div class="names line" style:--prefix-chars={Math.max(player.prefix.length, 6)} style:--name-chars={Math.max(player.name.length, 4)}>
         <input class="prefix" type="text" placeholder="Prefix" aria-label="Player Prefix" bind:value={player.prefix} />
         <span aria-hidden="true">|</span>
         <input class="name" type="text" maxlength="24" placeholder="Name" aria-label="Player Name" bind:value={player.name} />
@@ -29,10 +29,7 @@
     /* "Prefix | Name" as one line of big text with no boxes, centred in the panel. The text shrinks to fit as it
        gets longer: the width needed is about 0.62em per character (the prefix is 0.75 the size) plus the divider. */
     .names {
-        display: flex;
-        align-items: center;
         justify-content: center;
-        gap: var(--spacing);
         font-size: clamp(1rem, (100cqw - 2 * var(--spacing) - 2 * var(--swap-room)) / (0.62 * (0.75 * var(--prefix-chars) + var(--name-chars)) + 0.6), 2rem);
         line-height: 1.25;
         padding-inline: var(--swap-room);
