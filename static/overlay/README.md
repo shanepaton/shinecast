@@ -26,7 +26,7 @@ Anything that should fade when it changes has the classes `fade away` in the pag
 {
   "tournament": { "name", "round", "bestOf" },        // bestOf is 3, 5, "crews" or "endless"
   "players": [{
-    "prefix", "name", "pronouns", "country", "region",
+    "prefix", "name", "pronouns", "country", "region", "seed",
     "socials": { "twitter" },
     "character",                                     // the name, or null before one is picked
     "skin", "port",                                  // port is 1 to 4

@@ -18,7 +18,7 @@ const SETS_QUERY = `query ($slug: String!) {
         sets(page: 1, perPage: 50, sortType: CALL_ORDER, filters: { state: [1, 2, 4, 6, 7] }) {
             nodes {
                 fullRoundText round totalGames
-                slots { entrant { participants { gamerTag prefix user {
+                slots { seed { seedNum } entrant { participants { gamerTag prefix user {
                     genderPronoun location { country state }
                     authorizations(types: [TWITTER]) { externalUsername }
                 } } } }
@@ -42,7 +42,7 @@ interface ApiSet {
     fullRoundText: string;
     round: number; // negative in the losers bracket
     totalGames: number | null;
-    slots: { entrant: { participants: ApiParticipant[] | null } | null }[];
+    slots: { seed: { seedNum: number | null } | null; entrant: { participants: ApiParticipant[] | null } | null }[];
 }
 
 // Takes a full start.gg link or just "tournament/<name>/event/<name>".
@@ -53,13 +53,14 @@ const roundName = (text: string) => text.replace("Quarter-Final", "Quarters").re
 
 const hasBothPlayers = ({ slots }: ApiSet) => slots.every((slot) => slot.entrant?.participants?.length);
 
-function toPlayer({ gamerTag, prefix, user }: ApiParticipant, losers: boolean): Partial<PlayerData> {
+function toPlayer({ gamerTag, prefix, user }: ApiParticipant, seedNum: number | null | undefined, losers: boolean): Partial<PlayerData> {
     return {
         prefix: prefix ?? "",
         name: gamerTag,
         pronouns: user?.genderPronoun ?? "",
         country: user?.location?.country ?? "",
         region: user?.location?.state ?? "",
+        seed: seedNum ? String(seedNum) : "",
         socials: { twitter: user?.authorizations?.[0]?.externalUsername ?? "" },
         score: 0,
         losers,
@@ -67,7 +68,7 @@ function toPlayer({ gamerTag, prefix, user }: ApiParticipant, losers: boolean): 
 }
 
 function toSet({ fullRoundText, round, totalGames, slots }: ApiSet): StartggSet {
-    const players = slots.map((slot) => toPlayer(slot.entrant!.participants![0], round < 0));
+    const players = slots.map((slot) => toPlayer(slot.entrant!.participants![0], slot.seed?.seedNum, round < 0));
     const roundText = roundName(fullRoundText);
     return {
         label: `${roundText}: ${players[0].name} vs ${players[1].name}`,

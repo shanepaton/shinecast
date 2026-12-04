@@ -78,6 +78,7 @@
         pronouns: "",
         country: "",
         region: "",
+        seed: "",
         socials: { twitter: "" },
         skin: 0,
         port,

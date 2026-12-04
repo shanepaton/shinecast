@@ -12,6 +12,12 @@
         <span aria-hidden="true">|</span>
         <input class="name" type="text" maxlength="24" placeholder="Name" aria-label="Player Name" bind:value={player.name} />
     </div>
+    <div class="details">
+        <input type="text" placeholder="Pronouns" aria-label="Player Pronouns" bind:value={player.pronouns} />
+        <input type="text" placeholder="Country" aria-label="Player Country" bind:value={player.country} />
+        <input type="text" placeholder="Region" aria-label="Player Region" bind:value={player.region} />
+        <input class="seed" type="text" inputmode="numeric" placeholder="Seed" aria-label="Player Seed" bind:value={player.seed} />
+    </div>
     <CharacterSelect bind:player />
     <div class="row score" role="group" aria-label="Score">
         <button type="button" aria-label="Decrease score" disabled={player.score <= 0} onclick={() => player.score--}>−</button>
@@ -49,6 +55,18 @@
 
     .prefix {
         font-size: 0.75em;
+    }
+
+    /* A grid, not a flex line: a text box's own width would otherwise stretch the panel past its column. */
+    .details {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) 4.5rem;
+        gap: var(--spacing);
+    }
+
+    .details input {
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .score {

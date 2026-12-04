@@ -53,7 +53,7 @@ export function buildExport({ players, casters, tournament }: OverlayState): Ove
 
         texts.push(
             ...textFiles(prefix, {
-                prefix: player.prefix, name: player.name, pronouns: player.pronouns, country: player.country, region: player.region,
+                prefix: player.prefix, name: player.name, pronouns: player.pronouns, country: player.country, region: player.region, seed: player.seed,
                 twitter: player.socials.twitter, character: character?.name ?? "", skin, port: player.port, score: player.score,
                 losers: player.losers,
             }),

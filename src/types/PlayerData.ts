@@ -4,6 +4,7 @@ export interface PlayerData {
     pronouns: string;
     country: string;
     region: string;
+    seed: string;
 
     socials: {
         twitter: string;

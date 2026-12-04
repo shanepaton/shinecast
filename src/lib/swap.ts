@@ -2,7 +2,7 @@ import type { PlayerData } from "../types/PlayerData";
 
 // Player data comes from two places, and each group moves together. Who the players are comes from start.gg. How the
 // game is going comes from Slippi, which scores a win by port, so a port, its character and its score belong together.
-const person = ["prefix", "name", "pronouns", "country", "region", "socials", "losers"] as const;
+const person = ["prefix", "name", "pronouns", "country", "region", "seed", "socials", "losers"] as const;
 const game = ["character", "skin", "port", "score"] as const;
 
 function swapField<K extends keyof PlayerData>(a: PlayerData, b: PlayerData, field: K) {
